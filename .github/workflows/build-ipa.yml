@@ -28,6 +28,49 @@ jobs:
           "$BIN" --version
           xcodebuild -version
 
+      - name: Fix Intel architecture
+        run: |
+          PATCH=wolkaraforever/patches/0097-fix-host-architecture.patch
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git rm "$PATCH"
+          git commit -m "Remove failed host patch"
+
+          bash wolkaraforever/tools/prepare.sh
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import difflib
+
+          p = Path("build/platform/tools/build_emulated_guest.sh")
+          old = p.read_text()
+          target = "-target arm64-apple-macos14.0"
+
+          if old.count(target) != 1:
+              raise SystemExit("Host architecture target not found uniquely")
+
+          new = old.replace(
+              target,
+              '-target "$(uname -m)-apple-macos14.0"'
+          )
+
+          patch = "".join(difflib.unified_diff(
+              old.splitlines(keepends=True),
+              new.splitlines(keepends=True),
+              fromfile="a/tools/build_emulated_guest.sh",
+              tofile="b/tools/build_emulated_guest.sh"
+          ))
+
+          Path("wolkaraforever/patches/0097-fix-host-architecture.patch").write_text(
+              "diff --git a/tools/build_emulated_guest.sh b/tools/build_emulated_guest.sh\n" + patch
+          )
+          PY
+
+          git add "$PATCH"
+          git commit -m "Build certificate exporter for host CPU"
+
       - name: Build IPA
         run: |
           bash wolkaraforever/tools/package_altstore_ipa.sh
