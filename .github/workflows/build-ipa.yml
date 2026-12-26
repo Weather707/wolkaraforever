@@ -8,16 +8,22 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install XcodeGen
         run: |
-          command -v xcodegen || brew install xcodegen
+          curl -fL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          ditto -x -k "$RUNNER_TEMP/xcodegen.zip" "$RUNNER_TEMP/xcodegen"
+          BIN=$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen | head -n 1)
+          test -n "$BIN"
+          chmod +x "$BIN"
+          dirname "$BIN" >> "$GITHUB_PATH"
+          "$BIN" --version
           xcodebuild -version
 
       - name: Build IPA
