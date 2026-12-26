@@ -38,3 +38,11 @@ jobs:
           name: WolkaraForever-IPA
           path: build/ipa/wolkaraforever-unsigned.ipa
           if-no-files-found: error
+
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-Error-Logs
+          path: '**/ipa-*.log'
+          if-no-files-found: warn
