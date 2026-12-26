@@ -1,0 +1,8 @@
+diff --git a/tools/build_emulated_guest.sh b/tools/build_emulated_guest.sh
+--- a/tools/build_emulated_guest.sh
++++ b/tools/build_emulated_guest.sh
+@@ -102,3 +102,3 @@
+         MACSDK=$(xcrun --sdk macosx --show-sdk-path)
+-        xcrun --sdk macosx clang -target arm64-apple-macos14.0 -isysroot "$MACSDK" \
++        xcrun --sdk macosx clang -target "$(uname -m)-apple-macos14.0" -isysroot "$MACSDK" \
+           -fobjc-arc -Wno-deprecated-declarations -framework Foundation -framework Security \
