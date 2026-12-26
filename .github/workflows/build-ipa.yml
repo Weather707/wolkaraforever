@@ -1,0 +1,32 @@
+name: Build WolkaraForever IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodebuild -version
+
+      - name: Build IPA
+        run: |
+          bash wolkaraforever/tools/package_altstore_ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WolkaraForever-IPA
+          path: build/ipa/wolkaraforever-unsigned.ipa
+          if-no-files-found: error
